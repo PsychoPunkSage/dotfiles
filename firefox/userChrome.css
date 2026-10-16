@@ -13,31 +13,15 @@
     order: 2 !important;
 }
 
-/* --- Popup fix ---
-   The urlbar/toolbox now sits at the very bottom of the window, so panels
-   that normally drop DOWN from it (search suggestions, permission
-   doorhangers, extension popups) have no room below and get squeezed
-   against the screen edge. Force them to open upward instead.
-   Based on the known-working approach from jonhoo/configs userChrome.css
-   for bottom-toolbar Firefox setups. */
+/* --- Urlbar results popup fix ---
+   The results view (.urlbarView) is a top-layer popover placed with CSS
+   anchor positioning against .urlbar-input-container, using
+   `position-area: block-end center` (below the input). With the toolbar at
+   the bottom of the window there is no room below, so flip the area to
+   block-start to open it above the input instead. */
 
-#urlbar[open] {
-    top: unset !important;
-    bottom: calc(var(--urlbar-container-height) + 2 * var(--urlbar-padding-block)) !important;
-}
-
-#urlbar > .urlbarView {
-    order: 1;
-    border-bottom: 1px solid #666;
-}
-
-#urlbar .urlbar-input-container {
-    order: 2;
-}
-
-#urlbar-results {
-    display: flex;
-    flex-direction: column;
+#urlbar > .urlbarView:popover-open {
+    position-area: block-start center !important;
 }
 
 /* --- Doorhanger popup fix ---
