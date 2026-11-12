@@ -50,19 +50,21 @@ return {
             vim.cmd.RustLsp { 'hover', 'actions' }
           end, { buffer = bufnr, desc = 'Rust: Hover Actions' })
         end,
+        -- Use the rustup toolchain's rust-analyzer (matches its proc-macro server),
+        -- not Mason's, which shadows it on PATH inside Neovim.
+        cmd = function()
+          local wrapper = vim.fn.expand('~/.local/bin/rust-analyzer-limited')
+          if vim.fn.executable(wrapper) == 1 then
+            return { wrapper }
+          end
+          local cargo_ra = vim.fn.expand('~/.cargo/bin/rust-analyzer')
+          if vim.fn.executable(cargo_ra) == 1 then
+            return { cargo_ra }
+          end
+          return { 'rust-analyzer' }
+        end,
         default_settings = {
           ['rust-analyzer'] = {
-            serverPath = (function()
-              local wrapper = vim.fn.expand('~/.local/bin/rust-analyzer-limited')
-              if vim.fn.executable(wrapper) == 1 then
-                return wrapper
-              end
-              local cargo_ra = vim.fn.expand('~/.cargo/bin/rust-analyzer')
-              if vim.fn.executable(cargo_ra) == 1 then
-                return cargo_ra
-              end
-              return 'rust-analyzer'
-            end)(),
             cargo = {
               allFeatures = true,
               loadOutDirsFromCheck = true,
