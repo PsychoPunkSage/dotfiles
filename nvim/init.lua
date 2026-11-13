@@ -48,4 +48,5 @@ require('lazy').setup {
   require 'plugins.lang.golang.go',
   require 'plugins.lang.latex.latex',
   require 'plugins.lang.cpp.cpp',
+  require 'plugins.lang.asm.asm',
 }

@@ -321,6 +321,7 @@ return {
       terraformls = {},
       jsonls = {},
       yamlls = {},
+      asm_lsp = { filetypes = { 'asm', 's', 'S', 'vmasm' } },
       texlab = {
         settings = {
           texlab = {
@@ -387,7 +388,7 @@ return {
       'goimports', -- Go import organizer
       'golangci-lint', -- Go linter
       'golines', -- Go line length formatter
-      'rust-analyzer',
+      -- rust-analyzer comes from rustup (rustup component add rust-analyzer)
     })
     require('mason-tool-installer').setup { ensure_installed = ensure_installed }
 
