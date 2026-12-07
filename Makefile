@@ -5,7 +5,7 @@
 # firefox/ and scripts/ are not stow packages (see the firefox target).
 
 TARGET   := $(HOME)
-PACKAGES := bash zsh ghostty hypr nvim starship tmux waybar
+PACKAGES := bash zsh ghostty hypr kitty nvim starship tmux waybar
 STOW     := stow --dir=$(CURDIR) --target=$(TARGET)
 
 # Firefox's profile lives outside ~/.config and the snap sandbox won't follow

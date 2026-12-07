@@ -19,6 +19,7 @@ zsh/.zshrc           ->  ~/.zshrc
 | `zsh` | `~/.zshrc` |
 | `ghostty` | `~/.config/ghostty` |
 | `hypr` | `~/.config/hypr` |
+| `kitty` | `~/.config/kitty` |
 | `nvim` | `~/.config/nvim` |
 | `starship` | `~/.config/starship` |
 | `tmux` | `~/.config/tmux` |
