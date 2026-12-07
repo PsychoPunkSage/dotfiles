@@ -9,6 +9,8 @@ SAVEHIST=2000
 HISTFILE=~/.zsh_history
 
 # History options (equivalent to bash HISTCONTROL=ignoreboth)
+setopt HIST_FCNTL_LOCK          # Proper file locking mechanism
+setopt HIST_SAVE_BY_COPY        # Write to temp_file -> Actual file
 setopt HIST_IGNORE_SPACE        # Ignore commands starting with space
 setopt HIST_IGNORE_DUPS         # Don't record duplicate commands
 setopt APPEND_HISTORY           # Append to history file
@@ -87,29 +89,74 @@ fi
 
 # Some more ls aliases
 alias v="nvim"
+alias t="tmux"
+alias m="multipass"
 alias ls="eza --icons --group-directories-first -a"
 alias ll='ls -alF'
 alias la='ls -A'
 alias l='ls -CF'
+alias gc="git commit -S -s -m"
+alias gd="git rm -r --cached"
+alias ga="git add"
+alias gs="git status"
+alias gd="git diff"
+alias gp="git push -u"
+alias gr="git restore --staged" # revert git add
+alias tf="terraform"
+alias cr="cargo r"
+alias cb="cargo b"
+alias ct="cargo t"
+alias cf="cargo fmt"
+alias cc="cargo clippy"
+alias cdo="cargo doc --open"
+alias bcr="RUST_BACKTRACE=1 cargo r"
+alias gcp="gcloud"
 alias cdh="cd ~"
+alias seg="$HOME/bin/tools/segregate"
 alias ..="cd .."
 alias ...="cd ../../"
 alias ....="cd ../../../"
+alias fzfp="fzf --preview='bat --color=always {}'"
+
+# fzf shell integration: Ctrl+R history, Ctrl+T file picker, Alt+C cd into dir, ** completion
+source <(fzf --zsh)
+alias set80="echo 80 | sudo tee /sys/class/power_supply/BAT1/charge_control_end_threshold"
+alias tainted="/home/psychopunk_sage/scripts/kernel-chktaint"
+alias claude.config="v ~/.config/Claude/claude_desktop_config.json"
+
 alias zshrc="v ~/.zshrc"
 alias sz="source ~/.zshrc"
 alias bashrc="v ~/.bashrc"
 alias sb="source ~/.bashrc"
 alias starship.toml="v ~/.config/starship/starship.toml"
 alias ssh.config="v ~/.ssh/config"
-alias etc.hosts="v /etc/hosts"
+alias etc.hosts="sudo nvim /etc/hosts"
 alias ssh.key="ssh-keygen -t ed25519 -C" # Add email afterwards
 alias vpn="pritunl-client-electron"
 alias git.init.p="~/.config/scripts/git-init.sh --personal" # followed by repo-name
 alias git.init.w="~/.config/scripts/git-init.sh --work" # followed by repo-name
 alias git.init.s="~/.config/scripts/git-init.sh --seizeum" # followed by repo-name
-alias code="flatpak run com.visualstudio.code" # Vscode Alias
-alias workplace="cd ~/dev/Workplace/"
+
+# Alias (Nav)
+alias put="wl-paste"
 alias lfx="cd ~/dev/Workplace/LFX"
+alias obs="flatpak run com.obsproject.Studio"
+alias fpc="cd /home/psychopunk_sage/dev/Workplace/LFX/fabric-private-chaincode"
+alias copy="wl-copy"
+alias telos="cd /home/psychopunk_sage/AP/telos"
+alias watcher="cd /home/psychopunk_sage/dev/Workplace/Supra/supranova-watcher"
+alias supra-dev='cd ~/dev/Workplace/Supra/smr-moonshot && export CARGO_NET_GIT_FETCH_WITH_CLI=true && export GIT_SSH_COMMAND="ssh -i ~/.ssh/github/supra-github -o IdentitiesOnly=yes"'
+alias workplace="cd ~/dev/Workplace/"
+alias eth-supra="cd /home/psychopunk_sage/dev/Workplace/Supra/supra-interoperability-solutions/hypernova/eth-supra"
+alias bsc-supra="cd /home/psychopunk_sage/dev/Workplace/Supra/supra-interoperability-solutions/hypernova/bsc-supra"
+alias supra-eth="cd /home/psychopunk_sage/dev/Workplace/Supra/supra-interoperability-solutions/hypernova/supra-eth"
+alias session_closer="v /home/psychopunk_sage/.claude/agents/session-closer.md"
+
+
+# unalias docker-compose 2>/dev/null || true
+# docker-compose() {
+#     docker compose "$@"
+# }
 
 # Add an "alert" alias for long running commands. Use like so:
 #   sleep 10; alert
@@ -169,3 +216,90 @@ eval "$(pyenv init --path)"
 
 # local binary folder -> Path
 export PATH="/home/psychopunk_sage/.local/bin:$PATH"
+
+# Hyprland config <can be removed>
+export GDK_SCALE=2
+export QT_SCALE_FACTOR=2
+
+# Hyperledger Fabric bin
+export PATH=$PATH:/home/psychopunk_sage/bin/fabric
+# FABRIC_CFG_PATH only inside fabric-samples; a global value breaks FSC's configtxgen tests.
+_fabric_cfg() {
+  local samples=/home/psychopunk_sage/dev/Workplace/LFX/fabric-samples
+  if [[ $PWD == $samples || $PWD == $samples/* ]]; then
+    export FABRIC_CFG_PATH=$samples/config/
+  else
+    unset FABRIC_CFG_PATH
+  fi
+}
+typeset -ga chpwd_functions
+chpwd_functions+=(_fabric_cfg)
+_fabric_cfg
+
+# Fabric Private Chaincode (FPC)
+export FAB_BINS=/home/psychopunk_sage/bin/fabric-v3/bin
+export FPC_PATH=/home/psychopunk_sage/dev/Workplace/LFX/fabric-private-chaincode
+export NANOPB_PATH=/home/psychopunk_sage/bin/nanopb
+
+# Fabric Smart Client
+export FSC_PATH=/home/psychopunk_sage/dev/Workplace/LFX/fabric-smart-client
+
+# SSH-Agent : Supra
+# # SSH Agent auto-start for company work
+if [ -z "$SSH_AUTH_SOCK" ] && [[ "$PWD" == *"/dev/Workplace/Supra"* ]]; then
+    eval "$(ssh-agent -s)"
+    ssh-add ~/.ssh/github/supra-github 2>/dev/null
+fi
+export CLI_PROFILE_PASSWORD="Blue!Tiger99@Moon.PROFILE"                                                                                                      
+export NODE_IDENTITY_PASSWORD="Blue!Tiger99@Moon.NODE" 
+
+export PATH="/home/psychopunk_sage/go/bin:$PATH"
+export SUPRA_TEST_PRIV_KEY="0xb2d3ed5408d14886aa3b7f3f0c6b7f51a54d013ea052d1a827f7f0f4c42e3e40"
+export VAULT_ADDR="https://node.manage.supra.com:8200"
+
+# For BCC python package
+export PYTHONPATH=/usr/lib/python3/dist-packages:$PYTHONPATH
+
+# API Keys
+export ANTHROPIC_API_KEY="your-api-key-here"
+
+# PERFORMANCE SAVER MODE
+export CARGO_BUILD_JOBS=6
+# export RUSTFLAGS="-Ccodegen-units=1"
+
+# SUPRA
+export VAULT_ADDR="https://node.manage.supra.com:8200"
+
+# Random char generator:
+randhex () {
+  python3 -c "import secrets,sys; n=int(sys.argv[1]); print(secrets.token_hex((n+1)//2)[:n])" "$1"
+}
+
+# bun completions
+[ -s "/home/psychopunk_sage/.bun/_bun" ] && source "/home/psychopunk_sage/.bun/_bun"
+
+# bun
+export BUN_INSTALL="$HOME/.bun"
+export PATH="$BUN_INSTALL/bin:$PATH"
+
+# fish-style history suggestions
+[ -f /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh ] && source /usr/share/zsh-autosuggestions/zsh-autosuggestions.zsh
+
+# command syntax highlighting - must be sourced last
+[ -f /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh ] && source /usr/share/zsh-syntax-highlighting/zsh-syntax-highlighting.zsh
+
+. "$HOME/.local/share/../bin/env"
+
+# Disable graphify's daily dated-backup snapshots of graphify-out/ (semantic/curated
+# graphs otherwise get a graphify-out/YYYY-MM-DD/ folder on every rebuild, never pruned).
+export GRAPHIFY_NO_BACKUP=1
+
+# Added by flyctl installer
+export FLYCTL_INSTALL="/home/psychopunk_sage/.fly"
+export PATH="$FLYCTL_INSTALL/bin:$PATH"
+export SCCACHE_CACHE_SIZE="7G"
+
+# Run a command with the QNX SDP 8.0 environment (the env script is bash-only)
+qnx() { bash -c 'source ~/qnx800/qnxsdp-env.sh >/dev/null && exec "$@"' qnx "$@"; }
+# Run x86_64-pc-qnx binaries (cargo run/test) on the QNX target over SSH
+export CARGO_TARGET_X86_64_PC_QNX_RUNNER="$HOME/dev/ll/mio-qnx/qnx-async-rust/ci/qnx-runner.sh"

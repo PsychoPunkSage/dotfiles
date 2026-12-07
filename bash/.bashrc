@@ -123,3 +123,5 @@ fi
 # Starship configuration
 eval "$(starship init bash)"
 export STARSHIP_CONFIG=~/.config/starship/starship.toml
+
+. "$HOME/.local/share/../bin/env"

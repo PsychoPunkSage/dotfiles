@@ -1,34 +1,6 @@
-# This repo doubles as ~/.config, which fills up with unrelated app state
-# (browser profiles, editor caches, container runtime data, etc.) that we
-# never want tracked. Ignore everything by default, then explicitly allow
-# the directories/files this dotfiles repo actually manages.
-/*
-
-# Managed tool directories
-!/firefox
-!/ghostty
-!/hypr
-!/nvim
-!/scripts
-!/shellrc
-!/starship
-!/tmux
-!/waybar
-
-# Root files
-!/README.md
-!/Makefile
-!/.gitignore
-
-# Generated/runtime state, not config
-tmux/plugins/
-hypr/wallpaper_effects/.wallpaper_current
-hypr/wallpaper_effects/.wallpaper_modified
-
-# JaKooLit installer state markers
-hypr/.initial_startup_done
-hypr/v2.3.15
-
-# Backup files
+tmux/.config/tmux/plugins/
+hypr/.config/hypr/wallpaper_effects/.wallpaper_*
+hypr/.config/hypr/.initial_startup_done
+hypr/.config/hypr/v2.3.15
 *.bak
 *.bak.*
