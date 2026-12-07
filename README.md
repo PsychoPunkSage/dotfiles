@@ -1,68 +1,85 @@
 # Dotfiles
 
-Personal Linux desktop config, based on [JaKooLit's Hyprland-Dots](https://github.com/JaKooLit).
+Personal Linux desktop config, based on [JaKooLit's Hyprland-Dots](https://github.com/JaKooLit),
+managed with [GNU Stow](https://www.gnu.org/software/stow/).
 
-This repo tracks a curated subset of `~/.config` — see `.gitignore` for the
-full allowlist of managed directories. Everything else living in `~/.config`
-(browser profiles, editor caches, container state, etc.) is intentionally
-untracked.
+## Layout
 
-## Managed via Makefile
-
-| Tool | Directory |
-|------|-----------|
-| Ghostty (terminal) | `ghostty/` |
-| tmux | `tmux/` |
-| Neovim | `nvim/` |
-| Hyprland | `hypr/` |
-| Firefox (`userChrome.css`) | `firefox/` |
+Each top-level directory is a stow package that mirrors `$HOME`. Stowing a
+package symlinks its contents into place:
 
 ```
-make all        # link all managed tool configs into ~/.config, copy firefox userChrome.css
-make ghostty     # link a single tool: ghostty | tmux | nvim | hypr
-make firefox     # copy firefox/userChrome.css into the live Firefox profile
-make status      # show link status for managed tools
+tmux/.config/tmux/   ->  ~/.config/tmux
+zsh/.zshrc           ->  ~/.zshrc
 ```
 
-`make` is idempotent and non-destructive: if `~/.config/<tool>` already
-exists as a real file/directory, it's moved aside to
-`~/.config/<tool>.bak-<timestamp>` before the symlink is created. If this
-repo is already checked out directly at `~/.config` (as on the machine it
-was authored on), each tool is its own source — `make` detects this and
-leaves it alone.
+| Package | Links to |
+|---------|----------|
+| `bash` | `~/.bashrc` |
+| `zsh` | `~/.zshrc` |
+| `ghostty` | `~/.config/ghostty` |
+| `hypr` | `~/.config/hypr` |
+| `nvim` | `~/.config/nvim` |
+| `starship` | `~/.config/starship` |
+| `tmux` | `~/.config/tmux` |
+| `waybar` | `~/.config/waybar` |
 
-Other tracked directories (`waybar/`, `starship/`, `shellrc/`, `scripts/`)
-aren't wired into the Makefile yet; add a target following the existing
-pattern in `Makefile` when ready.
+Not stow packages:
+
+- `firefox/`: `userChrome.css`, copied into the Firefox profile (see below).
+- `scripts/`: standalone helper scripts.
 
 ## Setup on a new machine
 
-1. Install the tools you want (see per-tool notes below).
-2. Clone this repo — either directly as `~/.config` on a fresh machine with
-   nothing there yet, or elsewhere (e.g. `~/dotfiles`) if `~/.config`
-   already has content you want to keep.
-3. From the repo root, run `make all` (safe to skip if you cloned directly
-   as `~/.config`).
+```sh
+sudo apt install stow
+git clone git@github.com:PsychoPunkSage/dotfiles.git ~/dotfiles
+cd ~/dotfiles
+make all
+```
 
-### Prerequisites
+Stow refuses to overwrite real files. If `~/.zshrc` or `~/.config/<tool>`
+already exists, move it aside first, or run `stow --adopt <pkg>` to pull the
+existing file into the repo and then `git diff` / `git checkout` to choose
+which version to keep.
+
+## Make targets
+
+```
+make all        # stow every package and copy firefox userChrome.css
+make <pkg>      # stow one package, e.g. make tmux
+make restow     # re-link all packages (after adding/removing files)
+make unstow     # remove all symlinks this repo created
+make status     # show which package links are in place
+make firefox    # copy firefox/userChrome.css into the live profile
+```
+
+## Adding a new config
+
+```sh
+mkdir -p ~/dotfiles/foo/.config
+mv ~/.config/foo ~/dotfiles/foo/.config/
+cd ~/dotfiles && stow foo
+```
+
+Then add `foo` to `PACKAGES` in the `Makefile`.
+
+## Prerequisites
 
 - **Ghostty**: install the [Ghostty](https://ghostty.org) terminal emulator.
-- **tmux**: install `tmux`, then install
-  [TPM](https://github.com/tmux-plugins/tpm) (the plugin manager) and press
-  `prefix + I` inside a tmux session to fetch the plugins listed in
-  `tmux/tmux.conf`. TPM installs into `tmux/plugins/`, which is gitignored.
-- **Neovim**: install a recent Neovim; plugins are managed by
-  [lazy.nvim](https://github.com/folke/lazy.nvim) and will bootstrap
-  themselves on first launch from `nvim/lazy-lock.json`.
+- **tmux**: install `tmux`, then [TPM](https://github.com/tmux-plugins/tpm),
+  and press `prefix + I` inside tmux to fetch the plugins listed in
+  `tmux.conf`. The `prefix + w` session switcher needs
+  [fzf](https://github.com/junegunn/fzf).
+- **Neovim**: install a recent Neovim. Plugins are managed by
+  [lazy.nvim](https://github.com/folke/lazy.nvim) and bootstrap on first
+  launch from `lazy-lock.json`.
 - **Hyprland**: install Hyprland and the JaKooLit dependency stack (see
-  `hypr/initial-boot.sh`); this repo does not automate that install.
-- **Firefox**: `firefox/userChrome.css` moves the tab strip + address bar to
-  the bottom of the window. Firefox's profile lives outside `~/.config`
-  (`~/snap/firefox/common/.mozilla/firefox/<profile>/` for the snap
-  package, `~/.mozilla/firefox/<profile>/` otherwise), and its sandbox
-  (snap) won't follow a symlink back into `~/.config`, so `make firefox`
-  **copies** the file into `<profile>/chrome/userChrome.css` instead of
-  symlinking it — re-run `make firefox` after editing the CSS. It also sets
-  the one required pref via `<profile>/user.js`:
-  `toolkit.legacyUserProfileCustomizations.stylesheets = true`. Fully
-  restart Firefox (not just close the window) for changes to apply.
+  `hypr/.config/hypr/initial-boot.sh`). This repo does not automate that.
+- **Firefox**: `firefox/userChrome.css` moves the tab strip and address bar
+  to the bottom of the window. The profile lives outside `~/.config`, and
+  the snap sandbox won't follow a symlink into hidden dirs, so `make firefox`
+  **copies** the file into `<profile>/chrome/userChrome.css` and sets
+  `toolkit.legacyUserProfileCustomizations.stylesheets = true` in
+  `<profile>/user.js`. Re-run it after editing the CSS, then fully restart
+  Firefox.
