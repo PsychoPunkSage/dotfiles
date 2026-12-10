@@ -1,0 +1,108 @@
+# Vim / neo-tree flavoured bindings for Midnight Commander.
+# Only overrides are listed; every other action keeps its built-in default
+# (F-keys still work everywhere, F9 / m opens the full menu).
+#
+# Keys deliberately left alone because tmux owns them:
+#   ctrl-space (prefix), ctrl-h/j/k/l (pane nav), alt-h/alt-l (window nav).
+#
+# The command line is hidden (command_prompt=false in ini), so plain letters
+# are free to be commands. Use ':' or ctrl-o to drop into the shell.
+#
+# A plain letter reaches [filemanager] only if [panel] claims it first;
+# otherwise the panel swallows it as quick-search input. That is why every
+# letter bound in [filemanager] is repeated in the second half of [panel].
+
+[panel]
+# motion
+Down = j; down; ctrl-n
+Up = k; up; ctrl-p
+CdParent = h; backspace; ctrl-pgup
+Enter = l; enter
+Top = g; home; alt-lt
+Bottom = shift-g; end; alt-gt
+PageDown = ctrl-d; ctrl-f; pgdn
+PageUp = ctrl-u; ctrl-b; pgup
+HistoryPrev = shift-h; alt-y
+HistoryNext = shift-l; alt-u
+History = alt-shift-h
+Search = slash; ctrl-s
+# selection
+Mark = space; insert; ctrl-t
+MarkDown = shift-j; shift-down
+MarkUp = shift-k; shift-up
+Select = plus; alt-plus
+Unselect = minus; alt-minus
+SelectInvert = asterisk; alt-asterisk
+# panel-local actions
+EditNew = a; f14
+MoveSingle = r; f16
+CycleListingFormat = t; alt-t
+PanelOtherCd = shift-o; alt-o
+PanelOtherSync = equal; alt-i
+# claimed here, executed by [filemanager]
+Quit = q
+Help = question
+Menu = m
+UserMenu = u
+Shell = colon
+View = v
+Edit = e
+Copy = y
+Move = x
+MakeDir = shift-a
+Delete = d
+Find = f
+HotList = b
+ShowHidden = dot
+Reread = shift-r
+Swap = s
+CompareDirs = c
+PanelInfo = i
+PanelQuickView = shift-p
+
+[filemanager]
+Quit = q; f10
+Help = question; f1
+Menu = m; f9
+UserMenu = u; f2
+Shell = colon; ctrl-o
+View = v; f3
+Edit = e; f4
+Copy = y; f5
+Move = x; f6
+MakeDir = shift-a; f7
+Delete = d; f8
+Find = f; alt-question
+HotList = b; ctrl-backslash
+ShowHidden = dot; alt-dot
+Reread = shift-r; ctrl-r
+Swap = s
+CompareDirs = c
+PanelInfo = i
+PanelQuickView = shift-p
+
+[tree]
+Down = j; down; ctrl-n
+Up = k; up; ctrl-p
+Left = h; left
+Right = l; right
+Top = g; home
+Bottom = shift-g; end
+
+[listbox]
+Down = j; down; ctrl-n
+Up = k; up; ctrl-p
+Top = g; home
+Bottom = shift-g; end
+PageDown = ctrl-d; pgdn
+PageUp = ctrl-u; pgup
+
+[viewer]
+HalfPageDown = d; ctrl-d
+HalfPageUp = u; ctrl-u
+Quit = q; esc; f3; f10
+
+[diffviewer]
+Down = j; down
+Up = k; up
+Quit = q; shift-q; f10
