@@ -20,6 +20,7 @@ zsh/.zshrc           ->  ~/.zshrc
 | `ghostty` | `~/.config/ghostty` |
 | `hypr` | `~/.config/hypr` |
 | `kitty` | `~/.config/kitty` |
+| `mc` | `~/.config/mc`, `~/.local/share/mc/skins` |
 | `nvim` | `~/.config/nvim` |
 | `starship` | `~/.config/starship` |
 | `tmux` | `~/.config/tmux` |
